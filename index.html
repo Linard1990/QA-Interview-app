@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QA Prep" />
+
+  <title>QA Interview Prep</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div>
+        <p id="appEyebrow" class="eyebrow">QA Practice</p>
+        <h1 id="appTitle">Interview Prep</h1>
+      </div>
+      <div class="header-actions">
+        <button id="langToggle" class="language-toggle" type="button" aria-label="Switch language">RU</button>
+        <button id="randomBtn" class="icon-button" type="button" aria-label="Show random question">🎲</button>
+      </div>
+    </header>
+
+    <section class="stats-card" aria-label="Practice progress">
+      <div>
+        <span id="totalCount">0</span>
+        <small id="totalLabel">Total</small>
+      </div>
+      <div>
+        <span id="favoriteCount">0</span>
+        <small id="favoriteLabel">Favorites</small>
+      </div>
+      <div>
+        <span id="knownCount">0</span>
+        <small id="knownLabel">I know</small>
+      </div>
+      <div>
+        <span id="practiceCount">0</span>
+        <small id="practiceLabel">Need practice</small>
+      </div>
+    </section>
+
+    <nav class="mode-tabs" aria-label="App sections">
+      <button id="browseTab" class="mode-tab active" type="button">Questions</button>
+      <button id="trainingTab" class="mode-tab" type="button">Training</button>
+    </nav>
+
+    <main>
+      <section id="browseSection">
+        <label class="search-box" for="searchInput">
+          <span>🔎</span>
+          <input id="searchInput" type="search" placeholder="Search questions, e.g. regression" autocomplete="off" />
+        </label>
+
+        <div id="filters" class="filters" role="tablist" aria-label="Question filters"></div>
+
+        <section id="questionList" class="question-list" aria-live="polite"></section>
+        <p id="emptyState" class="empty-state" hidden>No questions found.</p>
+      </section>
+
+      <section id="trainingSection" class="training-section" hidden>
+        <div class="training-setup card-panel">
+          <div>
+            <p id="trainingEyebrow" class="eyebrow">Training mode</p>
+            <h2 id="trainingTitle">Practice like an interview</h2>
+            <p id="trainingDescription" class="muted">Choose a category, answer out loud, then compare with the example answer.</p>
+          </div>
+
+          <label id="trainCategoryLabel" class="select-label" for="trainCategory">Category</label>
+          <select id="trainCategory" class="select-input"></select>
+
+          <div class="training-actions">
+            <button id="startTrainingBtn" class="primary-btn" type="button">Start Training</button>
+            <button id="resetProgressBtn" class="secondary-btn" type="button">Reset Progress</button>
+          </div>
+        </div>
+
+        <article id="trainingCard" class="training-card" hidden>
+          <div class="card-header">
+            <span id="trainTag" class="tag"></span>
+            <span id="trainCounter" class="counter"></span>
+          </div>
+          <h2 id="trainQuestion"></h2>
+          <p id="trainHint" class="short-answer"></p>
+
+          <section id="voicePanel" class="voice-panel" aria-label="Voice answer practice">
+            <div class="voice-header">
+              <div>
+                <p id="voiceEyebrow" class="eyebrow">Voice answer</p>
+                <p id="voiceHelp" class="muted">Tap the microphone, answer out loud, then compare your transcript with the sample answer.</p>
+              </div>
+              <span id="voiceSupportBadge" class="support-badge">Checking</span>
+            </div>
+
+            <div class="voice-actions">
+              <button id="voiceBtn" class="voice-btn" type="button">🎙 Start voice answer</button>
+              <button id="clearVoiceBtn" class="secondary-btn" type="button">Clear</button>
+            </div>
+
+            <label id="voiceTranscriptLabel" class="select-label" for="voiceTranscript">Your answer transcript</label>
+            <textarea id="voiceTranscript" class="voice-transcript" rows="5" placeholder="Your spoken answer will appear here."></textarea>
+            <p id="voiceStatus" class="voice-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <button id="showTrainAnswerBtn" class="answer-toggle" type="button">Show Answer</button>
+          <div id="trainAnswer" class="full-answer" hidden></div>
+          <div class="training-result-actions">
+            <button id="knowBtn" class="success-btn" type="button">I know this</button>
+            <button id="practiceBtn" class="warning-btn" type="button">Need practice</button>
+            <button id="nextTrainBtn" class="secondary-btn" type="button">Next</button>
+          </div>
+        </article>
+
+        <p id="trainingEmpty" class="empty-state" hidden>No questions in this category yet.</p>
+      </section>
+    </main>
+  </div>
+
+  <template id="questionTemplate">
+    <article class="question-card">
+      <div class="card-header">
+        <span class="tag"></span>
+        <button class="favorite-btn" type="button" aria-label="Toggle favorite">☆</button>
+      </div>
+      <h2></h2>
+      <p class="short-answer"></p>
+      <button class="answer-toggle" type="button">Show Answer</button>
+      <div class="full-answer" hidden></div>
+      <div class="card-status"></div>
+    </article>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
