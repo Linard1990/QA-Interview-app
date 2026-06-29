@@ -919,7 +919,18 @@ const i18n = {
     voiceStopped: "Recording stopped. You can edit by clearing and recording again.",
     voiceNoSupport: "Voice recognition is not available in this browser. Try Safari or use manual practice.",
     voicePermission: "Microphone permission was blocked. Allow microphone access in Safari settings and try again.",
-    voiceError: "Voice recognition stopped. Try again or type your answer manually."
+    voiceError: "Voice recognition stopped. Try again or type your answer manually.",
+    checkAnswer: "Check my answer",
+    score: "Score",
+    feedbackEmpty: "Type or record your answer first.",
+    feedbackExcellent: "Excellent answer. You covered the main points clearly.",
+    feedbackGood: "Good answer. Add a few missing details to make it stronger.",
+    feedbackOkay: "You are on the right track, but the answer needs more important details.",
+    feedbackWeak: "This answer needs more practice. Review the sample answer and try again.",
+    matchedKeywords: "Matched keywords",
+    missingKeywords: "Missing keywords",
+    noMatchedKeywords: "No important keywords matched yet.",
+    noMissingKeywords: "No major keywords missing."
   },
   ru: {
     documentTitle: "QA подготовка к интервью",
@@ -965,7 +976,18 @@ const i18n = {
     voiceStopped: "Запись остановлена. Можно очистить и записать снова.",
     voiceNoSupport: "Распознавание голоса недоступно в этом браузере. Попробуйте Safari или тренируйтесь вручную.",
     voicePermission: "Доступ к микрофону заблокирован. Разрешите микрофон в настройках Safari и попробуйте снова.",
-    voiceError: "Распознавание остановилось. Попробуйте ещё раз или ответьте вручную."
+    voiceError: "Распознавание остановилось. Попробуйте ещё раз или ответьте вручную.",
+    checkAnswer: "Проверить мой ответ",
+    score: "Оценка",
+    feedbackEmpty: "Сначала напишите или запишите ответ голосом.",
+    feedbackExcellent: "Отличный ответ. Вы чётко покрыли основные пункты.",
+    feedbackGood: "Хороший ответ. Добавьте несколько недостающих деталей, чтобы сделать его сильнее.",
+    feedbackOkay: "Вы на правильном пути, но ответу не хватает важных деталей.",
+    feedbackWeak: "Этот ответ нужно ещё потренировать. Посмотрите пример ответа и попробуйте снова.",
+    matchedKeywords: "Совпавшие ключевые слова",
+    missingKeywords: "Недостающие ключевые слова",
+    noMatchedKeywords: "Пока нет совпадений с важными ключевыми словами.",
+    noMissingKeywords: "Основные ключевые слова не пропущены."
   }
 };
 
@@ -1068,6 +1090,13 @@ const voiceBtn = document.querySelector("#voiceBtn");
 const clearVoiceBtn = document.querySelector("#clearVoiceBtn");
 const voiceTranscript = document.querySelector("#voiceTranscript");
 const voiceTranscriptLabel = document.querySelector("#voiceTranscriptLabel");
+const checkAnswerBtn = document.querySelector("#checkAnswerBtn");
+const answerFeedback = document.querySelector("#answerFeedback");
+const scoreLabel = document.querySelector("#scoreLabel");
+const scoreValue = document.querySelector("#scoreValue");
+const scoreFill = document.querySelector("#scoreFill");
+const feedbackSummary = document.querySelector("#feedbackSummary");
+const feedbackDetails = document.querySelector("#feedbackDetails");
 const voiceStatus = document.querySelector("#voiceStatus");
 const SpeechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
@@ -1134,6 +1163,8 @@ function updateStaticText() {
   clearVoiceBtn.textContent = label("clearVoice");
   voiceTranscriptLabel.textContent = label("transcriptLabel");
   voiceTranscript.placeholder = label("transcriptPlaceholder");
+  checkAnswerBtn.textContent = label("checkAnswer");
+  scoreLabel.textContent = label("score");
   updateVoiceUI();
   randomBtn.setAttribute("aria-label", label("randomLabel"));
   langToggle.setAttribute("aria-label", label("switchLanguage"));
@@ -1364,10 +1395,162 @@ function nextTrainingQuestion() {
 }
 
 
+
+const answerCheckStopWords = new Set([
+  "a", "an", "the", "and", "or", "but", "if", "then", "than", "that", "this", "these", "those",
+  "is", "are", "was", "were", "be", "been", "being", "am", "to", "of", "in", "on", "for", "with",
+  "as", "by", "from", "at", "it", "its", "into", "about", "after", "before", "between", "during",
+  "i", "you", "we", "they", "he", "she", "my", "your", "our", "their", "me", "him", "her", "them",
+  "can", "could", "should", "would", "will", "may", "might", "must", "do", "does", "did", "done",
+  "have", "has", "had", "not", "no", "yes", "also", "usually", "first", "then", "when", "where", "what",
+  "how", "why", "which", "who", "whom", "there", "here", "such", "like", "example", "examples",
+  "и", "или", "но", "что", "это", "этот", "эта", "эти", "как", "когда", "где", "почему", "который",
+  "которая", "которые", "для", "из", "на", "в", "во", "по", "с", "со", "от", "до", "при", "над", "под",
+  "между", "после", "перед", "я", "вы", "мы", "они", "он", "она", "оно", "мой", "ваш", "наш", "их",
+  "меня", "тебя", "его", "ее", "ещё", "уже", "также", "обычно", "например", "если", "то", "не", "да", "нет"
+]);
+
+const answerCheckShortTerms = new Set(["qa", "qc", "ui", "ux", "api", "sql", "db", "id", "bug"]);
+
+function normalizeCheckToken(token) {
+  let value = token.toLowerCase().replace(/^[-_.,!?;:()\[\]{}"']+|[-_.,!?;:()\[\]{}"']+$/g, "");
+  if (!value) return "";
+  if (answerCheckShortTerms.has(value)) return value;
+  if (/^[a-z0-9+#.]+$/.test(value)) {
+    value = value
+      .replace(/(ization|isation|ational|fulness|ousness)$/g, "")
+      .replace(/(ingly|edly|ments|ment|ness|tion|sion|able|ible|ally)$/g, "")
+      .replace(/(ing|ers|er|ed|es|s)$/g, "");
+  } else {
+    value = value.replace(/(иями|ями|ами|ого|ему|ыми|ими|ой|ий|ый|ое|ая|яя|ые|ие|ам|ям|ах|ях|ом|ем|ов|ев|ия|ие|ию|ью|а|я|ы|и|о|е|у|ю)$/g, "");
+  }
+  return value;
+}
+
+function getCheckTokens(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^a-zа-яё0-9+#.]+/gi, " ")
+    .split(/\s+/)
+    .map((original) => ({ original, normalized: normalizeCheckToken(original) }))
+    .filter(({ original, normalized }) => {
+      if (!normalized) return false;
+      if (answerCheckShortTerms.has(normalized)) return true;
+      if (normalized.length < 3) return false;
+      return !answerCheckStopWords.has(original) && !answerCheckStopWords.has(normalized);
+    });
+}
+
+function extractExpectedKeywords(item) {
+  const sourceText = `${questionText(item, "short")} ${questionText(item, "answer")}`;
+  const tokenStats = new Map();
+
+  getCheckTokens(sourceText).forEach(({ original, normalized }) => {
+    const existing = tokenStats.get(normalized) || { display: original, count: 0, score: 0 };
+    existing.count += 1;
+    existing.score += 1 + Math.min(normalized.length, 10) / 10;
+    if (original.length > existing.display.length) existing.display = original;
+    tokenStats.set(normalized, existing);
+  });
+
+  return [...tokenStats.entries()]
+    .map(([normalized, value]) => ({ normalized, display: value.display, score: value.score }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12);
+}
+
+function scoreAnswer(item, answerText) {
+  const expectedKeywords = extractExpectedKeywords(item);
+  const answerTokens = getCheckTokens(answerText);
+  const answerSet = new Set(answerTokens.map((token) => token.normalized));
+  const matched = expectedKeywords.filter((keyword) => answerSet.has(keyword.normalized));
+  const missing = expectedKeywords.filter((keyword) => !answerSet.has(keyword.normalized));
+  const coverageScore = expectedKeywords.length ? matched.length / expectedKeywords.length : 0;
+  const lengthScore = Math.min(answerTokens.length / 35, 1);
+  const score = Math.round((coverageScore * 82) + (lengthScore * 18));
+
+  return { score: Math.min(score, 100), matched, missing };
+}
+
+function qualityLabelForScore(score) {
+  if (score >= 80) return "feedbackExcellent";
+  if (score >= 60) return "feedbackGood";
+  if (score >= 35) return "feedbackOkay";
+  return "feedbackWeak";
+}
+
+function renderKeywordGroup(title, keywords, emptyText) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "keyword-group";
+
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+  wrapper.appendChild(heading);
+
+  const list = document.createElement("div");
+  list.className = "keyword-list";
+
+  if (keywords.length) {
+    keywords.forEach((keyword) => {
+      const pill = document.createElement("span");
+      pill.className = "keyword-pill";
+      pill.textContent = keyword.display;
+      list.appendChild(pill);
+    });
+  } else {
+    const empty = document.createElement("span");
+    empty.className = "keyword-empty";
+    empty.textContent = emptyText;
+    list.appendChild(empty);
+  }
+
+  wrapper.appendChild(list);
+  return wrapper;
+}
+
+function resetAnswerFeedback() {
+  answerFeedback.hidden = true;
+  answerFeedback.className = "answer-feedback";
+  scoreValue.textContent = "0%";
+  scoreFill.style.width = "0%";
+  feedbackSummary.textContent = "";
+  feedbackDetails.innerHTML = "";
+}
+
+function checkCurrentAnswer() {
+  const item = state.currentTrainingQuestion;
+  if (!item) return;
+
+  const userAnswer = voiceTranscript.value.trim();
+  answerFeedback.hidden = false;
+  feedbackDetails.innerHTML = "";
+  scoreLabel.textContent = label("score");
+
+  if (!userAnswer) {
+    answerFeedback.className = "answer-feedback quality-weak";
+    scoreValue.textContent = "0%";
+    scoreFill.style.width = "0%";
+    feedbackSummary.textContent = label("feedbackEmpty");
+    return;
+  }
+
+  const result = scoreAnswer(item, userAnswer);
+  const qualityClass = result.score >= 80 ? "quality-excellent" : result.score >= 60 ? "quality-good" : result.score >= 35 ? "quality-okay" : "quality-weak";
+
+  answerFeedback.className = `answer-feedback ${qualityClass}`;
+  scoreValue.textContent = `${result.score}%`;
+  scoreFill.style.width = `${result.score}%`;
+  feedbackSummary.textContent = label(qualityLabelForScore(result.score));
+
+  feedbackDetails.appendChild(renderKeywordGroup(label("matchedKeywords"), result.matched, label("noMatchedKeywords")));
+  feedbackDetails.appendChild(renderKeywordGroup(label("missingKeywords"), result.missing.slice(0, 8), label("noMissingKeywords")));
+}
+
 function resetVoiceTranscript() {
   finalVoiceTranscript = "";
   state.voiceTranscript = "";
   voiceTranscript.value = "";
+  resetAnswerFeedback();
   voiceStatus.textContent = SpeechRecognitionApi ? label("voiceReady") : label("voiceNoSupport");
   updateVoiceUI();
 }
@@ -1417,6 +1600,7 @@ function createRecognition() {
 
     state.voiceTranscript = `${finalVoiceTranscript}${interimTranscript}`.trim();
     voiceTranscript.value = state.voiceTranscript;
+    resetAnswerFeedback();
   };
 
   instance.onerror = (event) => {
@@ -1528,6 +1712,12 @@ practiceBtn.addEventListener("click", () => markCurrentQuestion("practice"));
 nextTrainBtn.addEventListener("click", nextTrainingQuestion);
 voiceBtn.addEventListener("click", toggleVoiceRecognition);
 clearVoiceBtn.addEventListener("click", resetVoiceTranscript);
+checkAnswerBtn.addEventListener("click", checkCurrentAnswer);
+voiceTranscript.addEventListener("input", () => {
+  state.voiceTranscript = voiceTranscript.value;
+  finalVoiceTranscript = voiceTranscript.value ? `${voiceTranscript.value.trim()} ` : "";
+  resetAnswerFeedback();
+});
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

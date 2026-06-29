@@ -104,6 +104,23 @@
 
             <label id="voiceTranscriptLabel" class="select-label" for="voiceTranscript">Your answer transcript</label>
             <textarea id="voiceTranscript" class="voice-transcript" rows="5" placeholder="Your spoken answer will appear here."></textarea>
+
+            <div class="answer-check-actions">
+              <button id="checkAnswerBtn" class="check-btn" type="button">Check my answer</button>
+            </div>
+
+            <section id="answerFeedback" class="answer-feedback" aria-live="polite" hidden>
+              <div class="score-row">
+                <strong id="scoreLabel">Score</strong>
+                <span id="scoreValue">0%</span>
+              </div>
+              <div class="score-bar" aria-hidden="true">
+                <span id="scoreFill"></span>
+              </div>
+              <p id="feedbackSummary" class="feedback-summary"></p>
+              <div id="feedbackDetails" class="feedback-details"></div>
+            </section>
+
             <p id="voiceStatus" class="voice-status" role="status" aria-live="polite"></p>
           </section>
 

@@ -13,6 +13,7 @@ A small Progressive Web App for iPhone interview practice.
 - Buttons: Show Answer, I know this, Need practice, Next
 - Voice answer practice with microphone transcript when the browser supports SpeechRecognition
 - Manual typed answer box as a fallback
+- Answer checking with a local keyword-based score, matched keywords, missing keywords, and feedback
 - Saved progress in localStorage
 - Offline support with a service worker
 
@@ -35,4 +36,9 @@ Replace the old files with the new files from this folder:
 - sw.js
 - icons folder
 
-The service worker cache version was updated to `qa-prep-pwa-v5`, so the new files should refresh after the browser updates the cache.
+The service worker cache version was updated to `qa-prep-pwa-v6`, so the new files should refresh after the browser updates the cache.
+
+
+## Answer checking
+
+In Training mode, type or record your answer, then tap **Check my answer**. The app calculates a local keyword-based score by comparing your answer with the sample answer. It works offline and does not send your answer to a server. This is not full AI grading; it is a quick practice helper.

@@ -1,4 +1,4 @@
-const CACHE_NAME = "qa-prep-pwa-v5";
+const CACHE_NAME = "qa-prep-pwa-v6";
 const ASSETS = [
   "./",
   "index.html",
